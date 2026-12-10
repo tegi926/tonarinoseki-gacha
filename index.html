@@ -147,7 +147,7 @@
           </button>
           <button type="button" class="btn btn-x" id="btn-share-x">
             <span class="btn-icon-x">𝕏</span>
-            <span>Xに投稿</span>
+            <span>Xで共有</span>
           </button>
         </div>
         <button type="button" class="btn btn-retry" id="btn-retry">
@@ -182,6 +182,27 @@
         <div class="save-modal-actions">
           <button type="button" class="btn btn-save" id="btn-download-again">⬇️ もう一度ダウンロード</button>
           <button type="button" class="btn btn-x" id="btn-native-share" hidden>📤 シェアシートで保存/投稿</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- X Share Fallback / App Launch Modal -->
+    <div class="modal-backdrop" id="modal-x-share" hidden>
+      <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="x-share-modal-title">
+        <div class="modal-header">
+          <h3 id="x-share-modal-title">𝕏 Xアプリで投稿する</h3>
+          <button type="button" class="modal-close" id="btn-close-x-share" aria-label="閉じる">✕</button>
+        </div>
+        <p class="save-hint">ブラウザ版でログインを求められる場合は、下の「Xアプリで開く」または「投稿文をコピー」をお使いください。</p>
+        <pre class="x-share-preview" id="x-share-preview"></pre>
+        <div class="save-modal-actions">
+          <a class="btn btn-x btn-link" id="btn-open-x-app" href="#">
+            <span class="btn-icon-x">𝕏</span>
+            <span>Xアプリで投稿画面を開く</span>
+          </a>
+          <button type="button" class="btn btn-save" id="btn-copy-x-text">📋 投稿文をコピーする</button>
+          <button type="button" class="btn btn-retry" id="btn-native-share-from-x" hidden>📤 OSの共有メニューを開く（画像も添付可）</button>
+          <a class="btn btn-retry btn-link" id="btn-open-x-web" href="#" target="_blank" rel="noopener noreferrer">🌐 ブラウザ版Xで開く</a>
         </div>
       </div>
     </div>

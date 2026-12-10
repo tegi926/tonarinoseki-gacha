@@ -43,6 +43,14 @@
   const btnDownloadAgain = document.getElementById('btn-download-again');
   const btnNativeShare = document.getElementById('btn-native-share');
 
+  const modalXShare = document.getElementById('modal-x-share');
+  const xSharePreview = document.getElementById('x-share-preview');
+  const btnCloseXShare = document.getElementById('btn-close-x-share');
+  const btnOpenXApp = document.getElementById('btn-open-x-app');
+  const btnCopyXText = document.getElementById('btn-copy-x-text');
+  const btnNativeShareFromX = document.getElementById('btn-native-share-from-x');
+  const btnOpenXWeb = document.getElementById('btn-open-x-web');
+
   const toastEl = document.getElementById('toast');
 
   let isOpening = false;
@@ -300,11 +308,54 @@
     );
   }
 
-  function handleShareX() {
+  function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  }
+
+  function openXShareModal(text) {
+    const encoded = encodeURIComponent(text);
+    xSharePreview.textContent = text;
+    btnOpenXApp.href = `twitter://post?message=${encoded}`;
+    btnOpenXApp.hidden = !isMobileDevice();
+    btnOpenXWeb.href = `https://x.com/intent/post?text=${encoded}`;
+    btnNativeShareFromX.hidden = typeof navigator.share !== 'function';
+    modalXShare.hidden = false;
+  }
+
+  async function handleShareX() {
     if (!currentCard) return;
     const text = buildShareText(currentCard);
-    const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
-    window.open(intentUrl, '_blank', 'noopener,noreferrer');
+
+    // スマホかつ HTTPS 環境では OS 標準の共有シート（Xアプリアイコン経由でログイン不要でアプリ起動）を優先
+    if (isMobileDevice() && typeof navigator.share === 'function') {
+      try {
+        const dataUrl = await ensureCardPng();
+        const filename = `tonari-seki-${currentCard.id}.png`;
+        const file = dataUrlToFile(dataUrl, filename);
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: '隣の席ガチャ 〜映画館〜',
+            text,
+            files: [file]
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      try {
+        await navigator.share({
+          title: '隣の席ガチャ 〜映画館〜',
+          text
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    openXShareModal(text);
   }
 
   function renderZukanModal() {
@@ -420,6 +471,24 @@
     }
   });
   btnNativeShare.addEventListener('click', handleNativeShare);
+
+  btnCloseXShare.addEventListener('click', () => {
+    modalXShare.hidden = true;
+  });
+  modalXShare.addEventListener('click', (e) => {
+    if (e.target === modalXShare) modalXShare.hidden = true;
+  });
+  btnCopyXText.addEventListener('click', async () => {
+    if (!currentCard) return;
+    const text = buildShareText(currentCard);
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('投稿文をコピーしました！Xアプリに貼り付けてね');
+    } catch {
+      showToast('上のテキストを長押ししてコピーしてください');
+    }
+  });
+  btnNativeShareFromX.addEventListener('click', handleNativeShare);
 
   syncCardTotals();
   setupCardTilt();

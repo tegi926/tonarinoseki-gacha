@@ -186,6 +186,7 @@ body {
 /* Stages */
 .stage {
   flex: 1;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -429,8 +430,11 @@ body {
 
 /* ==================== REVEAL STAGE ==================== */
 .stage-reveal {
+  flex: 1 0 auto;
+  justify-content: flex-start;
   gap: 10px;
   padding-top: 2px;
+  padding-bottom: 6px;
 }
 
 .reveal-banner {
@@ -466,13 +470,15 @@ body {
 
 /* Trading Card */
 .card-viewport {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  flex: 1;
-  min-height: 0;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
   perspective: 1000px;
+  margin: auto 0;
 }
 
 .trading-card {
@@ -482,7 +488,7 @@ body {
   --card-bg-bottom: #130f1c;
   position: relative;
   width: 100%;
-  max-width: 332px;
+  max-width: 320px;
   border-radius: var(--radius-card);
   padding: 4px;
   background: linear-gradient(145deg, var(--card-accent), rgba(255, 255, 255, 0.35), var(--card-accent));
@@ -561,7 +567,7 @@ body {
 .card-art-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 11;
+  aspect-ratio: 16 / 10;
   border-radius: 12px;
   overflow: hidden;
   border: 1.5px solid rgba(255, 255, 255, 0.22);
@@ -662,11 +668,14 @@ body {
 
 /* Action Buttons */
 .action-panel {
+  position: relative;
+  z-index: 5;
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 8px;
   flex-shrink: 0;
+  margin-top: auto;
   padding-top: 2px;
 }
 
@@ -719,6 +728,26 @@ body {
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 13px;
+}
+
+.btn-link {
+  text-decoration: none;
+}
+
+.x-share-preview {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e9e4f5;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 /* Modals */
