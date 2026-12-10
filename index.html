@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0912" />
+  <title>隣の席ガチャ 〜映画館〜</title>
+  <meta name="description" content="映画を見る前の運試し！今日のあなたの隣の席は誰？カードパックを開封してXでシェアしよう。" />
+
+  <!-- OGP / X (Twitter) Card -->
+  <!-- ※公開先URLが決まったら og:url / og:image / twitter:image を https://〜 の絶対URLにするとXのリンクカード表示がより確実になります -->
+  <meta property="og:title" content="隣の席ガチャ 〜映画館〜" />
+  <meta property="og:description" content="映画を見る前の運試し！カードパックをタッチして今日の隣の席を占おう。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="隣の席ガチャ 〜映画館〜" />
+  <meta property="og:image" content="assets/ogp.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="隣の席ガチャ 〜映画館〜" />
+  <meta name="twitter:description" content="映画を見る前の運試し！今日の隣の席は神席か、それとも…？" />
+  <meta name="twitter:image" content="assets/ogp.jpg" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="theater-bg" aria-hidden="true">
+    <div class="projector-beam"></div>
+    <div class="ambient-glow"></div>
+  </div>
+
+  <main class="phone-shell" id="app">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-badge">THEATER GACHA</span>
+        <h1 class="brand-title">隣の席ガチャ<span class="brand-sub">〜映画館〜</span></h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-zukan" aria-label="図鑑を開く">
+          <span class="icon-emoji">📖</span>
+          <span class="zukan-count" id="zukan-count">0/5</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-sound" aria-label="効果音の切り替え" aria-pressed="true">
+          <span class="icon-emoji" id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Concept Banner -->
+    <p class="concept-pill" id="concept-pill">🎬 映画を見る前の運試し</p>
+
+    <!-- Stage: Pack Screen -->
+    <section class="stage stage-pack is-active" id="stage-pack" aria-label="カードパック開封">
+      <div class="seat-ticket-strip">
+        <span>SCREEN 01</span>
+        <span>•</span>
+        <span>SEAT G-14 隣</span>
+        <span>•</span>
+        <span>1 PACK 1 CARD</span>
+      </div>
+
+      <div class="pack-arena" id="pack-arena">
+        <div class="pack-shadow"></div>
+        <button type="button" class="booster-pack" id="booster-pack" aria-label="カードパックをタッチして開封する">
+          <div class="pack-foil-overlay"></div>
+          <div class="pack-top-crimp"></div>
+          <div class="pack-tear-line" id="pack-tear-line">
+            <span class="tear-scissors">✂</span>
+            <span class="tear-dashes"></span>
+          </div>
+          <div class="pack-body">
+            <div class="pack-emblem">🍿</div>
+            <div class="pack-label-en">NEXT SEAT GACHA</div>
+            <div class="pack-label-jp">隣の席パック</div>
+            <div class="pack-edition" id="pack-edition">CINEMA EDITION / 全5種</div>
+            <div class="pack-stars">★ ★ ★ ★ ★</div>
+          </div>
+          <div class="pack-bottom-crimp"></div>
+          <div class="pack-sparks" id="pack-sparks"></div>
+        </button>
+      </div>
+
+      <div class="pack-prompt">
+        <div class="tap-hand" aria-hidden="true">👆</div>
+        <p class="prompt-main">パックをタッチして開封！</p>
+        <p class="prompt-sub">今日の隣の席は神席か、それとも…</p>
+      </div>
+    </section>
+
+    <!-- Stage: Card Reveal Screen -->
+    <section class="stage stage-reveal" id="stage-reveal" aria-label="ガチャ結果" hidden>
+      <div class="reveal-banner" id="reveal-banner">
+        <span class="reveal-rarity-tag" id="reveal-rarity-tag">SSR</span>
+        <span class="reveal-verdict" id="reveal-verdict">本日の座席運：大吉！</span>
+      </div>
+
+      <div class="card-viewport" id="card-viewport">
+        <div class="trading-card" id="trading-card" data-rarity="SSR">
+          <div class="card-holo"></div>
+          <div class="card-inner">
+            <div class="card-top-bar">
+              <span class="card-rarity" id="card-rarity">SSR</span>
+              <span class="card-no" id="card-no">No.01</span>
+              <span class="card-badge-new" id="card-badge-new" hidden>NEW!</span>
+            </div>
+
+            <div class="card-art-frame">
+              <img id="card-art" src="" alt="" draggable="false" />
+              <div class="card-art-vignette"></div>
+              <div class="card-trait-chip" id="card-trait">存在感ゼロの守護神</div>
+            </div>
+
+            <div class="card-title-box">
+              <h2 class="card-title" id="card-title">終始何のストレスも与えない一般客</h2>
+            </div>
+
+            <div class="card-stats">
+              <div class="stat-item">
+                <span class="stat-label">ストレス度</span>
+                <span class="stat-value" id="stat-stress">0%</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label" id="stat-sub-label">映画没入度</span>
+                <span class="stat-value" id="stat-sub-value">MAX</span>
+              </div>
+            </div>
+
+            <p class="card-flavor" id="card-flavor"></p>
+
+            <div class="card-footer">
+              <span>#隣の席ガチャ</span>
+              <span>〜映画館〜</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Bar -->
+      <div class="action-panel">
+        <div class="action-row-primary">
+          <button type="button" class="btn btn-save" id="btn-save">
+            <span class="btn-icon">📸</span>
+            <span>画像を保存</span>
+          </button>
+          <button type="button" class="btn btn-x" id="btn-share-x">
+            <span class="btn-icon-x">𝕏</span>
+            <span>Xに投稿</span>
+          </button>
+        </div>
+        <button type="button" class="btn btn-retry" id="btn-retry">
+          <span>🎬</span>
+          <span>もう1回パックを引く</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Collection Modal (図鑑) -->
+    <div class="modal-backdrop" id="modal-zukan" hidden>
+      <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="zukan-modal-title">
+        <div class="modal-header">
+          <h3 id="zukan-modal-title">📖 隣の席図鑑（<span id="zukan-modal-count">0/5</span>）</h3>
+          <button type="button" class="modal-close" id="btn-close-zukan" aria-label="閉じる">✕</button>
+        </div>
+        <div class="zukan-grid" id="zukan-grid"></div>
+      </div>
+    </div>
+
+    <!-- Image Save Preview Modal (iOS / X in-app browser friendly) -->
+    <div class="modal-backdrop" id="modal-save" hidden>
+      <div class="modal-sheet modal-sheet-save" role="dialog" aria-modal="true" aria-labelledby="save-modal-title">
+        <div class="modal-header">
+          <h3 id="save-modal-title">📸 カード画像を保存</h3>
+          <button type="button" class="modal-close" id="btn-close-save" aria-label="閉じる">✕</button>
+        </div>
+        <p class="save-hint">保存できない場合は、下の画像を<strong>長押し</strong>して「写真に保存」を選んでください。</p>
+        <div class="save-preview-wrap">
+          <img id="save-preview-img" src="" alt="保存用カード画像" />
+        </div>
+        <div class="save-modal-actions">
+          <button type="button" class="btn btn-save" id="btn-download-again">⬇️ もう一度ダウンロード</button>
+          <button type="button" class="btn btn-x" id="btn-native-share" hidden>📤 シェアシートで保存/投稿</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="js/cards.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/export-card.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
