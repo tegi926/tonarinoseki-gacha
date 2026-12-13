@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#2b2109"/>
+    </radialGradient>
+  </defs>
+  <rect width="720" height="720" fill="#0d0a16"/>
+  <rect width="720" height="720" fill="url(#g)"/>
+  <g opacity="0.22" fill="#9e1b32">
+    <rect x="40" y="430" width="170" height="250" rx="28"/>
+    <rect x="275" y="400" width="170" height="280" rx="28"/>
+    <rect x="510" y="430" width="170" height="250" rx="28"/>
+  </g>
+  <circle cx="360" cy="300" r="150" fill="rgba(0,0,0,0.35)" stroke="#ffd166" stroke-width="5"/>
+  <text x="360" y="348" text-anchor="middle" font-size="145">🍿</text>
+  <rect x="170" y="510" width="380" height="60" rx="30" fill="rgba(12,10,20,0.82)" stroke="#ffd166" stroke-width="3"/>
+  <text x="360" y="549" text-anchor="middle" fill="#ffd166" font-family="sans-serif" font-weight="bold" font-size="28">No.10  ボリボリボリ…</text>
+</svg>
