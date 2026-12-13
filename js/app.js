@@ -1,8 +1,14 @@
 /**
- * 隣の席ガチャ 〜映画館〜 メインロジック
+ * 隣の席ガチャ映画館 メインロジック（仕様書 v0.3 準拠）
+ * - 全14種均等確率抽選
+ * - 1日1回制限（localStorage キー: "tonariGacha"、端末時刻 0:00 切り替え）
+ * - YouTube 関連動画リンク（No.04 / No.08）
+ * - カード画像保存（Canvas PNG + 長押し保存モーダル）
+ * - X 共有（スマホHTTPS時は Web Share API 優先、非対応時は専用モーダル）
  */
 (function () {
-  const STORAGE_KEY = 'tonari_seki_gacha_collection_v1';
+  const DAILY_STORAGE_KEY = 'tonariGacha';
+  const COLLECTION_STORAGE_KEY = 'tonari_seki_gacha_collection_v2';
 
   const stagePack = document.getElementById('stage-pack');
   const stageReveal = document.getElementById('stage-reveal');
@@ -11,22 +17,19 @@
   const packEdition = document.getElementById('pack-edition');
 
   const tradingCard = document.getElementById('trading-card');
-  const cardRarity = document.getElementById('card-rarity');
   const cardNo = document.getElementById('card-no');
+  const cardRating = document.getElementById('card-rating');
   const cardBadgeNew = document.getElementById('card-badge-new');
   const cardArt = document.getElementById('card-art');
-  const cardTrait = document.getElementById('card-trait');
   const cardTitle = document.getElementById('card-title');
-  const statStress = document.getElementById('stat-stress');
-  const statSubLabel = document.getElementById('stat-sub-label');
-  const statSubValue = document.getElementById('stat-sub-value');
   const cardFlavor = document.getElementById('card-flavor');
-  const revealRarityTag = document.getElementById('reveal-rarity-tag');
   const revealVerdict = document.getElementById('reveal-verdict');
+
+  const youtubeBox = document.getElementById('youtube-box');
+  const btnYoutube = document.getElementById('btn-youtube');
 
   const btnSave = document.getElementById('btn-save');
   const btnShareX = document.getElementById('btn-share-x');
-  const btnRetry = document.getElementById('btn-retry');
   const btnSound = document.getElementById('btn-sound');
   const soundIcon = document.getElementById('sound-icon');
   const btnZukan = document.getElementById('btn-zukan');
@@ -46,7 +49,6 @@
   const modalXShare = document.getElementById('modal-x-share');
   const xSharePreview = document.getElementById('x-share-preview');
   const btnCloseXShare = document.getElementById('btn-close-x-share');
-  const btnOpenXApp = document.getElementById('btn-open-x-app');
   const btnCopyXText = document.getElementById('btn-copy-x-text');
   const btnNativeShareFromX = document.getElementById('btn-native-share-from-x');
   const btnOpenXWeb = document.getElementById('btn-open-x-web');
@@ -58,7 +60,6 @@
   let currentPngDataUrl = null;
   let toastTimer = null;
 
-  // file:// 直開き時のみ Canvas 汚染回避のため埋め込み画像データを遅延読み込み
   if (window.location.protocol === 'file:') {
     const s = document.createElement('script');
     s.src = 'js/assets-data.js';
@@ -74,16 +75,54 @@
     }, 2400);
   }
 
-  function getCardImageSrc(card) {
-    if (window.location.protocol === 'file:' && window.CARD_ASSETS && window.CARD_ASSETS[card.id]) {
-      return window.CARD_ASSETS[card.id];
+  function getTodayLocalDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function loadDailyRecord() {
+    try {
+      const raw = localStorage.getItem(DAILY_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.date === 'string' && typeof parsed.cardId === 'number') {
+        return parsed;
+      }
+      return null;
+    } catch {
+      return null;
     }
-    return card.imagePath;
+  }
+
+  function saveDailyRecord(cardId) {
+    try {
+      localStorage.setItem(
+        DAILY_STORAGE_KEY,
+        JSON.stringify({ date: getTodayLocalDate(), cardId })
+      );
+    } catch {
+      // localStorage が使えない環境では例外を握りつぶして動かす
+    }
+  }
+
+  function getCardImageSrc(card) {
+    if (
+      window.location.protocol === 'file:' &&
+      card.assetKey &&
+      window.CARD_ASSETS &&
+      window.CARD_ASSETS[card.assetKey]
+    ) {
+      return window.CARD_ASSETS[card.assetKey];
+    }
+    return card.image;
   }
 
   function loadCollection() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(COLLECTION_STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(parsed)) return [];
       const validIds = new Set(window.GACHA_CARDS.map((c) => c.id));
@@ -95,9 +134,9 @@
 
   function saveCollection(ids) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+      localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify(ids));
     } catch {
-      // Ignore storage quota errors
+      // Ignore storage errors
     }
   }
 
@@ -111,15 +150,10 @@
     zukanModalCount.textContent = `${owned.length}/${total}`;
   }
 
-  function pickWeightedCard() {
+  function pickUniformCard() {
     const cards = window.GACHA_CARDS;
-    const totalWeight = cards.reduce((acc, c) => acc + c.weight, 0);
-    let r = Math.random() * totalWeight;
-    for (const card of cards) {
-      r -= card.weight;
-      if (r <= 0) return card;
-    }
-    return cards[0];
+    const index = Math.floor(Math.random() * cards.length);
+    return cards[index];
   }
 
   function spawnSparks() {
@@ -137,41 +171,54 @@
   }
 
   function applyCardTheme(card) {
-    tradingCard.dataset.rarity = card.rarity;
     tradingCard.style.setProperty('--card-accent', card.theme.accent);
     tradingCard.style.setProperty('--card-accent-soft', card.theme.accentSoft);
     tradingCard.style.setProperty('--card-bg-top', card.theme.bgTop);
     tradingCard.style.setProperty('--card-bg-bottom', card.theme.bgBottom);
-
-    revealRarityTag.textContent = card.rarity;
-    revealRarityTag.style.background = card.theme.accent;
-    revealVerdict.textContent = card.verdict;
   }
 
-  function renderCard(card, isNew) {
+  function showResultScreen(card, options = {}) {
+    const { isNew = false, alreadyDrawn = false, skipAnimation = false } = options;
+    currentCard = card;
+    currentPngDataUrl = null;
+
     applyCardTheme(card);
-    cardRarity.textContent = card.rarity;
+    revealVerdict.textContent = alreadyDrawn
+      ? '今日のあなたの隣の席は（抽選済み）'
+      : '今日のあなたの隣の席は……';
+
     cardNo.textContent = card.no;
+    cardRating.textContent = `快適度 ${card.stars}`;
     cardBadgeNew.hidden = !isNew;
     cardArt.src = getCardImageSrc(card);
-    cardArt.alt = card.title;
-    cardTrait.textContent = card.trait;
-    cardTitle.textContent = card.title;
-    statStress.textContent = card.stress;
-    statSubLabel.textContent = card.subLabel;
-    statSubValue.textContent = card.subValue;
-    cardFlavor.textContent = card.flavor;
+    cardArt.alt = card.name;
+    cardTitle.textContent = card.name;
+    cardFlavor.textContent = card.desc;
 
-    // Re-trigger entry animation cleanly
-    tradingCard.style.animation = 'none';
-    void tradingCard.offsetWidth;
-    tradingCard.style.animation = '';
+    if (card.youtube) {
+      btnYoutube.href = card.youtube;
+      youtubeBox.hidden = false;
+    } else {
+      youtubeBox.hidden = true;
+    }
+
+    stagePack.classList.remove('is-active');
+    stagePack.hidden = true;
+    stageReveal.hidden = false;
+    stageReveal.classList.add('is-active');
+
+    if (skipAnimation) {
+      tradingCard.style.animation = 'none';
+    } else {
+      tradingCard.style.animation = 'none';
+      void tradingCard.offsetWidth;
+      tradingCard.style.animation = '';
+    }
   }
 
   function openPack() {
     if (isOpening) return;
     isOpening = true;
-    currentPngDataUrl = null;
 
     window.gachaAudio.playPackTear();
     boosterPack.classList.add('is-opening');
@@ -183,8 +230,8 @@
     }, 460);
 
     setTimeout(() => {
-      const drawn = pickWeightedCard();
-      currentCard = drawn;
+      const drawn = pickUniformCard();
+      saveDailyRecord(drawn.id);
 
       const collection = loadCollection();
       const isNew = !collection.includes(drawn.id);
@@ -194,28 +241,13 @@
         syncCardTotals();
       }
 
-      stagePack.classList.remove('is-active');
-      stagePack.hidden = true;
-      stageReveal.hidden = false;
-      stageReveal.classList.add('is-active');
-
-      renderCard(drawn, isNew);
-      window.gachaAudio.playReveal(drawn.rarity);
+      showResultScreen(drawn, { isNew, alreadyDrawn: false, skipAnimation: false });
+      window.gachaAudio.playReveal(drawn.rating);
 
       boosterPack.classList.remove('is-burst');
       packSparks.innerHTML = '';
       isOpening = false;
     }, 800);
-  }
-
-  function resetToPack() {
-    tradingCard.style.transform = '';
-    stageReveal.classList.remove('is-active');
-    stageReveal.hidden = true;
-    stagePack.hidden = false;
-    stagePack.classList.add('is-active');
-    currentCard = null;
-    currentPngDataUrl = null;
   }
 
   function triggerPngDownload(dataUrl, filename) {
@@ -252,7 +284,8 @@
     btnSave.disabled = true;
     try {
       const dataUrl = await ensureCardPng();
-      const filename = `tonari-seki-${currentCard.id}.png`;
+      const paddedNo = String(currentCard.id).padStart(2, '0');
+      const filename = `tonari-gacha-no${paddedNo}.png`;
 
       triggerPngDownload(dataUrl, filename);
       savePreviewImg.src = dataUrl;
@@ -279,12 +312,13 @@
     if (!currentCard) return;
     try {
       const dataUrl = await ensureCardPng();
-      const filename = `tonari-seki-${currentCard.id}.png`;
+      const paddedNo = String(currentCard.id).padStart(2, '0');
+      const filename = `tonari-gacha-no${paddedNo}.png`;
       const file = dataUrlToFile(dataUrl, filename);
       const text = buildShareText(currentCard);
 
       await navigator.share({
-        title: '隣の席ガチャ 〜映画館〜',
+        title: '隣の席ガチャ映画館',
         text,
         files: [file]
       });
@@ -295,29 +329,41 @@
     }
   }
 
-  function buildShareText(card) {
-    const cleanUrl = window.location.href.startsWith('http')
-      ? `\n${window.location.origin}${window.location.pathname}`
+  function getShareGameUrl() {
+    return window.location.href.startsWith('http')
+      ? `${window.location.origin}${window.location.pathname}`
       : '';
-    return (
-      `🎬 隣の席ガチャ 〜映画館〜\n` +
-      `引いたカード：【${card.rarity}】${card.title}\n` +
-      `（ストレス度：${card.stress}）\n` +
-      `${card.xComment}\n` +
-      `#隣の席ガチャ #映画館${cleanUrl}`
-    );
+  }
+
+  function buildShareText(card) {
+    const gameUrl = getShareGameUrl();
+    const lines = [
+      '今日の隣の席は…',
+      `【${card.no} ${card.name}】でした🎬`,
+      'あなたの隣は誰?'
+    ];
+    if (gameUrl) lines.push(gameUrl);
+    lines.push('#隣の席ガチャ映画館');
+    return lines.join('\n');
+  }
+
+  function buildXIntentUrl(card) {
+    const text = `今日の隣の席は…\n【${card.no} ${card.name}】でした🎬\nあなたの隣は誰?`;
+    const gameUrl = getShareGameUrl();
+    const params = new URLSearchParams();
+    params.set('text', text);
+    if (gameUrl) params.set('url', gameUrl);
+    params.set('hashtags', '隣の席ガチャ映画館');
+    return `https://x.com/intent/post?${params.toString()}`;
   }
 
   function isMobileDevice() {
     return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   }
 
-  function openXShareModal(text) {
-    const encoded = encodeURIComponent(text);
-    xSharePreview.textContent = text;
-    btnOpenXApp.href = `twitter://post?message=${encoded}`;
-    btnOpenXApp.hidden = !isMobileDevice();
-    btnOpenXWeb.href = `https://x.com/intent/post?text=${encoded}`;
+  function openXShareModal(card) {
+    xSharePreview.textContent = buildShareText(card);
+    btnOpenXWeb.href = buildXIntentUrl(card);
     btnNativeShareFromX.hidden = typeof navigator.share !== 'function';
     modalXShare.hidden = false;
   }
@@ -326,15 +372,15 @@
     if (!currentCard) return;
     const text = buildShareText(currentCard);
 
-    // スマホかつ HTTPS 環境では OS 標準の共有シート（Xアプリアイコン経由でログイン不要でアプリ起動）を優先
     if (isMobileDevice() && typeof navigator.share === 'function') {
       try {
         const dataUrl = await ensureCardPng();
-        const filename = `tonari-seki-${currentCard.id}.png`;
+        const paddedNo = String(currentCard.id).padStart(2, '0');
+        const filename = `tonari-gacha-no${paddedNo}.png`;
         const file = dataUrlToFile(dataUrl, filename);
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: '隣の席ガチャ 〜映画館〜',
+            title: '隣の席ガチャ映画館',
             text,
             files: [file]
           });
@@ -346,7 +392,7 @@
 
       try {
         await navigator.share({
-          title: '隣の席ガチャ 〜映画館〜',
+          title: '隣の席ガチャ映画館',
           text
         });
         return;
@@ -355,7 +401,7 @@
       }
     }
 
-    openXShareModal(text);
+    openXShareModal(currentCard);
   }
 
   function renderZukanModal() {
@@ -371,7 +417,7 @@
         const img = document.createElement('img');
         img.className = 'zukan-thumb';
         img.src = getCardImageSrc(card);
-        img.alt = card.title;
+        img.alt = card.name;
         item.appendChild(img);
       } else {
         const placeholder = document.createElement('div');
@@ -385,11 +431,11 @@
 
       const meta = document.createElement('div');
       meta.className = 'zukan-meta';
-      meta.textContent = `${card.no} • ${card.rarity} • ストレス度 ${card.stress}`;
+      meta.textContent = `${card.no} • 快適度 ${card.stars}`;
 
       const name = document.createElement('div');
       name.className = 'zukan-name';
-      name.textContent = unlocked ? card.title : '？？？ （未獲得）';
+      name.textContent = unlocked ? card.name : '？？？ （未獲得）';
 
       info.appendChild(meta);
       info.appendChild(name);
@@ -433,8 +479,22 @@
     tradingCard.addEventListener('touchend', resetTilt);
   }
 
+  function restoreDailyStateIfDrawn() {
+    const record = loadDailyRecord();
+    if (!record || record.date !== getTodayLocalDate()) return;
+    const matched = window.GACHA_CARDS.find((c) => c.id === record.cardId);
+    if (!matched) return;
+
+    const collection = loadCollection();
+    if (!collection.includes(matched.id)) {
+      collection.push(matched.id);
+      saveCollection(collection);
+    }
+
+    showResultScreen(matched, { isNew: false, alreadyDrawn: true, skipAnimation: true });
+  }
+
   boosterPack.addEventListener('click', openPack);
-  btnRetry.addEventListener('click', resetToPack);
   btnSave.addEventListener('click', handleSaveImage);
   btnShareX.addEventListener('click', handleShareX);
 
@@ -466,7 +526,8 @@
 
   btnDownloadAgain.addEventListener('click', () => {
     if (currentPngDataUrl && currentCard) {
-      triggerPngDownload(currentPngDataUrl, `tonari-seki-${currentCard.id}.png`);
+      const paddedNo = String(currentCard.id).padStart(2, '0');
+      triggerPngDownload(currentPngDataUrl, `tonari-gacha-no${paddedNo}.png`);
       showToast('画像を再ダウンロードしました');
     }
   });
@@ -490,6 +551,7 @@
   });
   btnNativeShareFromX.addEventListener('click', handleNativeShare);
 
+  restoreDailyStateIfDrawn();
   syncCardTotals();
   setupCardTilt();
 })();

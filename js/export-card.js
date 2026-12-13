@@ -38,19 +38,21 @@
   }
 
   function drawCoverImage(ctx, img, x, y, w, h) {
-    const imgRatio = img.width / img.height;
+    const iw = img.naturalWidth || img.width || 720;
+    const ih = img.naturalHeight || img.height || 720;
+    const imgRatio = iw / ih;
     const boxRatio = w / h;
     let sx = 0;
     let sy = 0;
-    let sw = img.width;
-    let sh = img.height;
+    let sw = iw;
+    let sh = ih;
 
     if (imgRatio > boxRatio) {
-      sw = img.height * boxRatio;
-      sx = (img.width - sw) / 2;
+      sw = ih * boxRatio;
+      sx = (iw - sw) / 2;
     } else {
-      sh = img.width / boxRatio;
-      sy = (img.height - sh) * 0.25;
+      sh = iw / boxRatio;
+      sy = (ih - sh) * 0.25;
     }
 
     ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
@@ -74,7 +76,6 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle Spotlight Glow
     const glow = ctx.createRadialGradient(W / 2, 340, 40, W / 2, 340, 620);
     glow.addColorStop(0, card.theme.accentSoft);
     glow.addColorStop(1, 'rgba(0,0,0,0)');
@@ -84,21 +85,24 @@
     // Top Branding
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffd166';
-    ctx.font = `900 24px ${fontStack}`;
-    ctx.fillText('THEATER GACHA  •  映画を見る前の運試し', W / 2, 76);
+    ctx.font = `700 24px ${fontStack}`;
+    ctx.fillText('THEATER GACHA  •  映画を見る前の運試し', W / 2, 72);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = `400 48px ${titleFont}`;
-    ctx.fillText('隣の席ガチャ 〜映画館〜', W / 2, 134);
+    ctx.fillText('隣の席ガチャ映画館', W / 2, 130);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.58)';
+    ctx.font = `700 20px ${fontStack}`;
+    ctx.fillText('Created by tegi', W / 2, 166);
 
     // 2. Card Frame
     const cardX = 86;
-    const cardY = 176;
+    const cardY = 194;
     const cardW = W - cardX * 2;
-    const cardH = 1320;
+    const cardH = 1300;
     const borderSize = 10;
 
-    // Outer Metallic Border
     const borderGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
     borderGrad.addColorStop(0, card.theme.accent);
     borderGrad.addColorStop(0.5, '#ffffff');
@@ -112,7 +116,6 @@
     ctx.fill();
     ctx.restore();
 
-    // Inner Card Surface
     const ix = cardX + borderSize;
     const iy = cardY + borderSize;
     const iw = cardW - borderSize * 2;
@@ -129,28 +132,28 @@
     const padX = ix + 38;
     const contentW = iw - 76;
 
-    // 3. Rarity Pill + Card Number
+    // 3. Card Number Pill + Comfort Rating
     const pillY = iy + 36;
-    drawRoundRect(ctx, padX, pillY, 136, 52, 14);
+    drawRoundRect(ctx, padX, pillY, 152, 52, 14);
     ctx.fillStyle = card.theme.accent;
     ctx.fill();
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#120d1b';
-    ctx.font = `400 30px ${titleFont}`;
-    ctx.fillText(card.rarity, padX + 68, pillY + 27);
+    ctx.font = `400 28px ${titleFont}`;
+    ctx.fillText(card.no, padX + 76, pillY + 27);
 
-    ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(255,255,255,0.72)';
-    ctx.font = `700 26px ${fontStack}`;
-    ctx.fillText(`${card.no}  |  ${card.rarityLabel}`, padX + 156, pillY + 27);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = card.theme.accent;
+    ctx.font = `700 28px ${fontStack}`;
+    ctx.fillText(`快適度 ${card.stars}`, padX + contentW, pillY + 27);
 
     // 4. Card Art
     const artX = padX;
     const artY = pillY + 76;
     const artW = contentW;
-    const artH = 540;
+    const artH = 560;
 
     ctx.save();
     drawRoundRect(ctx, artX, artY, artW, artH, 26);
@@ -164,10 +167,9 @@
       ctx.fillRect(artX, artY, artW, artH);
     }
 
-    // Bottom vignette on art
-    const vig = ctx.createLinearGradient(0, artY + artH * 0.5, 0, artY + artH);
+    const vig = ctx.createLinearGradient(0, artY + artH * 0.55, 0, artY + artH);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(10,8,16,0.85)');
+    vig.addColorStop(1, 'rgba(10,8,16,0.75)');
     ctx.fillStyle = vig;
     ctx.fillRect(artX, artY, artW, artH);
     ctx.restore();
@@ -177,36 +179,16 @@
     ctx.strokeStyle = 'rgba(255,255,255,0.22)';
     ctx.stroke();
 
-    // Trait Chip inside art bottom-left
-    ctx.font = `700 24px ${fontStack}`;
-    const chipTextW = ctx.measureText(card.trait).width;
-    const chipW = chipTextW + 38;
-    const chipX = artX + 20;
-    const chipY = artY + artH - 64;
-
-    drawRoundRect(ctx, chipX, chipY, chipW, 44, 22);
-    ctx.fillStyle = 'rgba(12, 10, 20, 0.86)';
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = card.theme.accent;
-    ctx.stroke();
-
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = card.theme.accent;
-    ctx.fillText(card.trait, chipX + 19, chipY + 23);
-
     // 5. Card Title Box
     const titleBoxY = artY + artH + 28;
-    ctx.font = `900 37px ${fontStack}`;
-    const titleLines = wrapJapaneseText(ctx, card.title, contentW - 44);
-    const titleBoxH = Math.max(88, titleLines.length * 50 + 30);
+    ctx.font = `900 36px ${fontStack}`;
+    const titleLines = wrapJapaneseText(ctx, card.name, contentW - 44);
+    const titleBoxH = Math.max(94, titleLines.length * 50 + 32);
 
     drawRoundRect(ctx, padX, titleBoxY, contentW, titleBoxH, 20);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
     ctx.fill();
 
-    // Accent bar on left
     drawRoundRect(ctx, padX, titleBoxY, 10, titleBoxH, 5);
     ctx.fillStyle = card.theme.accent;
     ctx.fill();
@@ -218,69 +200,37 @@
       ctx.fillText(line, padX + 28, titleBoxY + 18 + idx * 50);
     });
 
-    // 6. Stats Row
-    const statsY = titleBoxY + titleBoxH + 22;
-    const gap = 20;
-    const statW = (contentW - gap) / 2;
-    const statH = 82;
-
-    const stats = [
-      { label: 'ストレス度', value: card.stress },
-      { label: card.subLabel, value: card.subValue }
-    ];
-
-    stats.forEach((st, idx) => {
-      const sx = padX + idx * (statW + gap);
-      drawRoundRect(ctx, sx, statsY, statW, statH, 18);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-      ctx.stroke();
-
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#b4acc9';
-      ctx.font = `700 23px ${fontStack}`;
-      ctx.fillText(st.label, sx + 22, statsY + statH / 2);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = card.theme.accent;
-      ctx.font = `900 30px ${fontStack}`;
-      ctx.fillText(st.value, sx + statW - 22, statsY + statH / 2);
-    });
-
-    // 7. Flavor Text Box
-    const flavorY = statsY + statH + 22;
-    const flavorH = iy + ih - 72 - flavorY;
-    drawRoundRect(ctx, padX, flavorY, contentW, Math.max(150, flavorH), 20);
+    // 6. Flavor Text Box
+    const flavorY = titleBoxY + titleBoxH + 24;
+    const flavorH = Math.max(150, iy + ih - 80 - flavorY);
+    drawRoundRect(ctx, padX, flavorY, contentW, flavorH, 20);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
     ctx.fill();
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#e6e0f5';
-    ctx.font = `500 26px ${fontStack}`;
-    const flavorLines = wrapJapaneseText(ctx, card.flavor, contentW - 44);
+    ctx.font = `500 28px ${fontStack}`;
+    const flavorLines = wrapJapaneseText(ctx, card.desc, contentW - 44);
     flavorLines.slice(0, 5).forEach((line, idx) => {
-      ctx.fillText(line, padX + 22, flavorY + 22 + idx * 40);
+      ctx.fillText(line, padX + 22, flavorY + 26 + idx * 44);
     });
 
-    // 8. Card Footer
+    // 7. Card Footer
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
     ctx.font = `700 22px ${fontStack}`;
-    ctx.fillText('#隣の席ガチャ #映画館', padX, iy + ih - 32);
+    ctx.fillText('#隣の席ガチャ映画館', padX, iy + ih - 34);
 
     ctx.textAlign = 'right';
-    ctx.fillText('NEXT SEAT GACHA', padX + contentW, iy + ih - 32);
+    ctx.fillText('Created by tegi', padX + contentW, iy + ih - 34);
 
-    // 9. Bottom Watermark below card
+    // 8. Bottom Watermark
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
     ctx.font = `700 22px ${fontStack}`;
-    ctx.fillText('あなたの隣の席、今日は当たり？ハズレ？', W / 2, H - 56);
+    ctx.fillText('今日のあなたの隣の席は誰？', W / 2, H - 56);
 
     return canvas.toDataURL('image/png');
   }

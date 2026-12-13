@@ -1,9 +1,9 @@
 /**
- * Web Audio API を使った軽量効果音ジェネレーター
+ * Web Audio API を使った軽量効果音ジェネレーター（初期状態：消音）
  */
 class GachaAudio {
   constructor() {
-    this.enabled = true;
+    this.enabled = false;
     this.ctx = null;
   }
 
@@ -52,7 +52,6 @@ class GachaAudio {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    // Crisp foil rip noise burst + rising shimmer
     const duration = 0.26;
     const bufferSize = Math.floor(ctx.sampleRate * duration);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
@@ -83,20 +82,17 @@ class GachaAudio {
     this.playTone(660, 0.16, 'triangle', 0.12, 0.14);
   }
 
-  playReveal(rarity) {
-    if (rarity === 'SSR' || rarity === 'UR') {
-      // Sparkly fanfare
+  playReveal(rating) {
+    if (rating >= 5) {
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((n, idx) => {
         this.playTone(n, 0.35, 'triangle', 0.13, idx * 0.075);
       });
-    } else if (rarity === 'SR') {
-      // Dramatic tension chord
-      this.playTone(392, 0.22, 'sawtooth', 0.07, 0);
-      this.playTone(493.88, 0.25, 'triangle', 0.1, 0.08);
-      this.playTone(587.33, 0.3, 'triangle', 0.12, 0.16);
+    } else if (rating <= 1) {
+      this.playTone(392, 0.22, 'sawtooth', 0.06, 0);
+      this.playTone(349.23, 0.25, 'triangle', 0.09, 0.09);
+      this.playTone(311.13, 0.32, 'triangle', 0.11, 0.18);
     } else {
-      // Playful pop reveal
       this.playTone(440, 0.16, 'sine', 0.12, 0);
       this.playTone(587.33, 0.24, 'triangle', 0.12, 0.09);
     }
