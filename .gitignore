@@ -2,3 +2,6 @@
 Thumbs.db
 *.log
 share-images/
+test-local.html
+js/test-app.js
+start-test.command
