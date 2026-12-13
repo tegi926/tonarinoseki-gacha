@@ -138,6 +138,14 @@ body {
   margin-left: 4px;
 }
 
+.brand-credit {
+  margin: 2px 0 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -535,7 +543,8 @@ body {
   gap: 6px;
 }
 
-.card-rarity {
+.card-rarity,
+.card-no-pill {
   font-family: 'Dela Gothic One', sans-serif;
   font-weight: 400;
   font-size: 13px;
@@ -544,6 +553,13 @@ body {
   background: var(--card-accent);
   color: #120d1b;
   letter-spacing: 0.05em;
+}
+
+.card-rating {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--card-accent);
+  letter-spacing: 0.04em;
 }
 
 .card-no {
@@ -723,11 +739,62 @@ body {
 }
 
 .btn-retry {
-  height: 42px;
+  height: 44px;
   background: rgba(255, 255, 255, 0.09);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 13px;
+}
+
+.youtube-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 0, 51, 0.12);
+  border: 1px solid rgba(255, 59, 92, 0.42);
+  flex-shrink: 0;
+}
+
+.youtube-box[hidden] {
+  display: none;
+}
+
+.youtube-lead {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffd7df;
+  text-align: center;
+}
+
+.btn-youtube {
+  height: 44px;
+  background: linear-gradient(135deg, #ff2a55 0%, #cc0029 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(204, 0, 41, 0.35);
+}
+
+.next-gacha-box {
+  text-align: center;
+  padding: 4px 0 2px;
+}
+
+.next-gacha-note {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.result-credit {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.42);
 }
 
 .btn-link {
