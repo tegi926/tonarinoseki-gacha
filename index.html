@@ -4,26 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0912" />
-  <title>隣の席ガチャ 〜映画館〜</title>
-  <meta name="description" content="映画を見る前の運試し！今日のあなたの隣の席は誰？カードパックを開封してXでシェアしよう。" />
+  <title>隣の席ガチャ映画館 | Created by tegi</title>
+  <meta name="description" content="映画を見る前の運試し！1日1回パックを開封して、今日のあなたの隣の席を占おう。" />
 
   <!-- OGP / X (Twitter) Card -->
-  <!-- ※公開先URLが決まったら og:url / og:image / twitter:image を https://〜 の絶対URLにするとXのリンクカード表示がより確実になります -->
-  <meta property="og:title" content="隣の席ガチャ 〜映画館〜" />
-  <meta property="og:description" content="映画を見る前の運試し！カードパックをタッチして今日の隣の席を占おう。" />
+  <meta property="og:title" content="隣の席ガチャ映画館" />
+  <meta property="og:description" content="映画を見る前の運試し！1日1回パックを開封して今日の隣の席を占おう。" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="隣の席ガチャ 〜映画館〜" />
-  <meta property="og:image" content="assets/ogp.jpg" />
+  <meta property="og:url" content="https://tegi926.github.io/tonarinoseki-gacha/" />
+  <meta property="og:site_name" content="隣の席ガチャ映画館" />
+  <meta property="og:image" content="https://tegi926.github.io/tonarinoseki-gacha/assets/ogp.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="隣の席ガチャ 〜映画館〜" />
-  <meta name="twitter:description" content="映画を見る前の運試し！今日の隣の席は神席か、それとも…？" />
-  <meta name="twitter:image" content="assets/ogp.jpg" />
+  <meta name="twitter:title" content="隣の席ガチャ映画館" />
+  <meta name="twitter:description" content="映画を見る前の運試し！今日のあなたの隣の席は誰？" />
+  <meta name="twitter:image" content="https://tegi926.github.io/tonarinoseki-gacha/assets/ogp.jpg" />
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261213" />
 </head>
 <body>
   <div class="theater-bg" aria-hidden="true">
@@ -36,21 +36,22 @@
     <header class="app-header">
       <div class="brand">
         <span class="brand-badge">THEATER GACHA</span>
-        <h1 class="brand-title">隣の席ガチャ<span class="brand-sub">〜映画館〜</span></h1>
+        <h1 class="brand-title">隣の席ガチャ映画館</h1>
+        <p class="brand-credit">Created by tegi</p>
       </div>
       <div class="header-actions">
         <button type="button" class="icon-btn" id="btn-zukan" aria-label="図鑑を開く">
           <span class="icon-emoji">📖</span>
-          <span class="zukan-count" id="zukan-count">0/5</span>
+          <span class="zukan-count" id="zukan-count">0/14</span>
         </button>
-        <button type="button" class="icon-btn" id="btn-sound" aria-label="効果音の切り替え" aria-pressed="true">
-          <span class="icon-emoji" id="sound-icon">🔊</span>
+        <button type="button" class="icon-btn" id="btn-sound" aria-label="効果音の切り替え" aria-pressed="false">
+          <span class="icon-emoji" id="sound-icon">🔇</span>
         </button>
       </div>
     </header>
 
     <!-- Concept Banner -->
-    <p class="concept-pill" id="concept-pill">🎬 映画を見る前の運試し</p>
+    <p class="concept-pill" id="concept-pill">🎬 映画を見る前の運試し（1日1回）</p>
 
     <!-- Stage: Pack Screen -->
     <section class="stage stage-pack is-active" id="stage-pack" aria-label="カードパック開封">
@@ -59,12 +60,12 @@
         <span>•</span>
         <span>SEAT G-14 隣</span>
         <span>•</span>
-        <span>1 PACK 1 CARD</span>
+        <span>1日1回限定</span>
       </div>
 
       <div class="pack-arena" id="pack-arena">
         <div class="pack-shadow"></div>
-        <button type="button" class="booster-pack" id="booster-pack" aria-label="カードパックをタッチして開封する">
+        <button type="button" class="booster-pack" id="booster-pack" aria-label="カードパックをタップして開封する">
           <div class="pack-foil-overlay"></div>
           <div class="pack-top-crimp"></div>
           <div class="pack-tear-line" id="pack-tear-line">
@@ -75,7 +76,7 @@
             <div class="pack-emblem">🍿</div>
             <div class="pack-label-en">NEXT SEAT GACHA</div>
             <div class="pack-label-jp">隣の席パック</div>
-            <div class="pack-edition" id="pack-edition">CINEMA EDITION / 全5種</div>
+            <div class="pack-edition" id="pack-edition">CINEMA EDITION / 全14種</div>
             <div class="pack-stars">★ ★ ★ ★ ★</div>
           </div>
           <div class="pack-bottom-crimp"></div>
@@ -85,57 +86,53 @@
 
       <div class="pack-prompt">
         <div class="tap-hand" aria-hidden="true">👆</div>
-        <p class="prompt-main">パックをタッチして開封！</p>
-        <p class="prompt-sub">今日の隣の席は神席か、それとも…</p>
+        <p class="prompt-main">タップして開封！</p>
+        <p class="prompt-sub">今日の隣の席は当たりか、それとも…</p>
       </div>
     </section>
 
     <!-- Stage: Card Reveal Screen -->
     <section class="stage stage-reveal" id="stage-reveal" aria-label="ガチャ結果" hidden>
       <div class="reveal-banner" id="reveal-banner">
-        <span class="reveal-rarity-tag" id="reveal-rarity-tag">SSR</span>
-        <span class="reveal-verdict" id="reveal-verdict">本日の座席運：大吉！</span>
+        <span class="reveal-verdict" id="reveal-verdict">今日のあなたの隣の席は……</span>
       </div>
 
       <div class="card-viewport" id="card-viewport">
-        <div class="trading-card" id="trading-card" data-rarity="SSR">
+        <div class="trading-card" id="trading-card">
           <div class="card-holo"></div>
           <div class="card-inner">
             <div class="card-top-bar">
-              <span class="card-rarity" id="card-rarity">SSR</span>
-              <span class="card-no" id="card-no">No.01</span>
+              <span class="card-no-pill" id="card-no">No.01</span>
+              <span class="card-rating" id="card-rating" aria-label="快適度">快適度 ★★★★★</span>
               <span class="card-badge-new" id="card-badge-new" hidden>NEW!</span>
             </div>
 
             <div class="card-art-frame">
               <img id="card-art" src="" alt="" draggable="false" />
               <div class="card-art-vignette"></div>
-              <div class="card-trait-chip" id="card-trait">存在感ゼロの守護神</div>
             </div>
 
             <div class="card-title-box">
               <h2 class="card-title" id="card-title">終始何のストレスも与えない一般客</h2>
             </div>
 
-            <div class="card-stats">
-              <div class="stat-item">
-                <span class="stat-label">ストレス度</span>
-                <span class="stat-value" id="stat-stress">0%</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-label" id="stat-sub-label">映画没入度</span>
-                <span class="stat-value" id="stat-sub-value">MAX</span>
-              </div>
-            </div>
-
             <p class="card-flavor" id="card-flavor"></p>
 
             <div class="card-footer">
-              <span>#隣の席ガチャ</span>
-              <span>〜映画館〜</span>
+              <span>#隣の席ガチャ映画館</span>
+              <span>Created by tegi</span>
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- YouTube Related Video Box (No.04 & No.08 only) -->
+      <div class="youtube-box" id="youtube-box" hidden>
+        <p class="youtube-lead">🎥 この人物の動画があります</p>
+        <a class="btn btn-youtube btn-link" id="btn-youtube" href="#" target="_blank" rel="noopener noreferrer">
+          <span>▶</span>
+          <span>関連動画を見る</span>
+        </a>
       </div>
 
       <!-- Action Bar -->
@@ -147,13 +144,13 @@
           </button>
           <button type="button" class="btn btn-x" id="btn-share-x">
             <span class="btn-icon-x">𝕏</span>
-            <span>Xで共有</span>
+            <span>Xに投稿</span>
           </button>
         </div>
-        <button type="button" class="btn btn-retry" id="btn-retry">
-          <span>🎬</span>
-          <span>もう1回パックを引く</span>
-        </button>
+        <div class="next-gacha-box">
+          <p class="next-gacha-note">🕛 次のガチャは明日 0:00 から</p>
+          <p class="result-credit">Created by tegi</p>
+        </div>
       </div>
     </section>
 
@@ -161,7 +158,7 @@
     <div class="modal-backdrop" id="modal-zukan" hidden>
       <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="zukan-modal-title">
         <div class="modal-header">
-          <h3 id="zukan-modal-title">📖 隣の席図鑑（<span id="zukan-modal-count">0/5</span>）</h3>
+          <h3 id="zukan-modal-title">📖 隣の席図鑑（<span id="zukan-modal-count">0/14</span>）</h3>
           <button type="button" class="modal-close" id="btn-close-zukan" aria-label="閉じる">✕</button>
         </div>
         <div class="zukan-grid" id="zukan-grid"></div>
@@ -186,23 +183,22 @@
       </div>
     </div>
 
-    <!-- X Share Fallback / App Launch Modal -->
+    <!-- X Share Fallback Modal -->
     <div class="modal-backdrop" id="modal-x-share" hidden>
       <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="x-share-modal-title">
         <div class="modal-header">
-          <h3 id="x-share-modal-title">𝕏 Xアプリで投稿する</h3>
+          <h3 id="x-share-modal-title">𝕏 Xに投稿する</h3>
           <button type="button" class="modal-close" id="btn-close-x-share" aria-label="閉じる">✕</button>
         </div>
-        <p class="save-hint">ブラウザ版でログインを求められる場合は、下の「Xアプリで開く」または「投稿文をコピー」をお使いください。</p>
+        <p class="save-hint">ブラウザ版でログインを求められる場合は、「投稿文をコピー」してXアプリに貼り付けてください。</p>
         <pre class="x-share-preview" id="x-share-preview"></pre>
         <div class="save-modal-actions">
-          <a class="btn btn-x btn-link" id="btn-open-x-app" href="#">
-            <span class="btn-icon-x">𝕏</span>
-            <span>Xアプリで投稿画面を開く</span>
-          </a>
           <button type="button" class="btn btn-save" id="btn-copy-x-text">📋 投稿文をコピーする</button>
           <button type="button" class="btn btn-retry" id="btn-native-share-from-x" hidden>📤 OSの共有メニューを開く（画像も添付可）</button>
-          <a class="btn btn-retry btn-link" id="btn-open-x-web" href="#" target="_blank" rel="noopener noreferrer">🌐 ブラウザ版Xで開く</a>
+          <a class="btn btn-x btn-link" id="btn-open-x-web" href="#" target="_blank" rel="noopener noreferrer">
+            <span class="btn-icon-x">𝕏</span>
+            <span>Xの投稿画面を開く</span>
+          </a>
         </div>
       </div>
     </div>
@@ -211,9 +207,9 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 
-  <script src="js/cards.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/export-card.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/cards.js?v=20261213"></script>
+  <script src="js/audio.js?v=20261213"></script>
+  <script src="js/export-card.js?v=20261213"></script>
+  <script src="js/app.js?v=20261213"></script>
 </body>
 </html>
