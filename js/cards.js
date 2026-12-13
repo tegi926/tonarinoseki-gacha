@@ -1,5 +1,5 @@
 /**
- * 隣の席ガチャ映画館 カード定義（全14種・均等確率）
+ * 隣の席ガチャ映画館 カード定義（全14種・関連動画カード出現率アップ）
  *
  * 【カードを追加・編集したいとき】
  * 1. 画像ファイルを `assets/cards/` に配置する
@@ -34,6 +34,7 @@ const RATING_THEMES = {
 };
 
 const YOUTUBE_SHORT_URL = 'https://youtube.com/shorts/Dj9G3LopUxo';
+const YOUTUBE_CARD_WEIGHT = 3; // 関連動画付きカードの出現倍率（通常カード = 1）
 
 const RAW_CARDS = [
   {
@@ -171,6 +172,9 @@ window.GACHA_CARDS = RAW_CARDS.map((card, index) => {
     stars,
     image: card.image || `assets/cards/card_${paddedNo}.jpg`,
     youtube: card.youtube || null,
+    weight: typeof card.weight === 'number' && card.weight > 0
+      ? card.weight
+      : (card.youtube ? YOUTUBE_CARD_WEIGHT : 1),
     theme: card.theme || RATING_THEMES[rating] || RATING_THEMES[2]
   };
 });

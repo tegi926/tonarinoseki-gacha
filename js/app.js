@@ -1,6 +1,6 @@
 /**
  * 隣の席ガチャ映画館 メインロジック
- * - 全14種均等確率抽選（回数制限なし・何回でも開封可能）
+ * - 全14種重み付き抽選（関連動画付きカードの出現率アップ・回数制限なし）
  * - YouTube 関連動画リンク（No.04 / No.08）
  * - カード画像保存（Canvas PNG + 長押し保存モーダル）
  * - X 共有（スマホHTTPS時は Web Share API 優先、非対応時は専用モーダル）
@@ -124,10 +124,15 @@
     zukanModalCount.textContent = `${owned.length}/${total}`;
   }
 
-  function pickUniformCard() {
+  function pickWeightedCard() {
     const cards = window.GACHA_CARDS;
-    const index = Math.floor(Math.random() * cards.length);
-    return cards[index];
+    const totalWeight = cards.reduce((sum, c) => sum + (c.weight || 1), 0);
+    let r = Math.random() * totalWeight;
+    for (const card of cards) {
+      r -= card.weight || 1;
+      if (r <= 0) return card;
+    }
+    return cards[cards.length - 1];
   }
 
   function spawnSparks() {
@@ -204,7 +209,7 @@
     }, 460);
 
     setTimeout(() => {
-      const drawn = pickUniformCard();
+      const drawn = pickWeightedCard();
 
       const collection = loadCollection();
       const isNew = !collection.includes(drawn.id);
