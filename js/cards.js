@@ -86,7 +86,7 @@ const RAW_CARDS = [
     name: 'アメリカの映画館の文化を日本に持ってくる外国籍のおばさん',
     desc: '笑い・拍手・ツッコミを全力で入れてくる。本人は楽しそう。',
     rating: 3,
-    image: 'assets/cards/card_06.svg',
+    image: 'assets/cards/card_06.jpg',
     youtube: null
   },
   {
@@ -94,7 +94,7 @@ const RAW_CARDS = [
     name: 'ビニール袋をシャラシャラ鳴らして上映中に音を立てる30代女性',
     desc: '静かなシーンを狙ったように袋の中を探り始める。',
     rating: 2,
-    image: 'assets/cards/card_07.svg',
+    image: 'assets/cards/card_07.jpg',
     youtube: null
   },
   {
@@ -102,7 +102,7 @@ const RAW_CARDS = [
     name: '自腹でチケット代を払っているのになぜかずっとSNSを見ている、バカ',
     desc: '映画より大事なタイムラインがあるらしい。',
     rating: 1,
-    image: 'assets/cards/card_08.svg',
+    image: 'assets/cards/card_08.jpg',
     youtube: YOUTUBE_SHORT_URL
   },
   {
@@ -110,7 +110,7 @@ const RAW_CARDS = [
     name: 'トイレ目的で何回も視界を遮る若者',
     desc: '字幕の大事なところで目の前を横切る。往復で2回。',
     rating: 2,
-    image: 'assets/cards/card_09.svg',
+    image: 'assets/cards/card_09.jpg',
     youtube: null
   },
   {
@@ -118,7 +118,7 @@ const RAW_CARDS = [
     name: '緊迫したシーンでポップコーンを食べまくる男性',
     desc: '静かな場面ほどボリボリ音が響く。',
     rating: 2,
-    image: 'assets/cards/card_10.svg',
+    image: 'assets/cards/card_10.jpg',
     youtube: null
   },
   {
@@ -126,7 +126,7 @@ const RAW_CARDS = [
     name: '自分の方に足を組んでくるうざいおじさん',
     desc: 'つま先がずっとこちらを向いている。じわじわ侵食してくる。',
     rating: 2,
-    image: 'assets/cards/card_11.svg',
+    image: 'assets/cards/card_11.jpg',
     youtube: null
   },
   {
@@ -134,7 +134,7 @@ const RAW_CARDS = [
     name: '家族と一緒に見ている小学生男子',
     desc: '「次どうなるの？」が止まらない。でも憎めない。',
     rating: 3,
-    image: 'assets/cards/card_12.svg',
+    image: 'assets/cards/card_12.jpg',
     youtube: null
   },
   {
@@ -142,7 +142,7 @@ const RAW_CARDS = [
     name: 'いびきをかいて寝ているおじさん',
     desc: '開始15分で入眠。重低音がスクリーンの音と張り合う。',
     rating: 1,
-    image: 'assets/cards/card_13.svg',
+    image: 'assets/cards/card_13.jpg',
     youtube: null
   },
   {
@@ -150,7 +150,7 @@ const RAW_CARDS = [
     name: '独り言がうるさいおじさん',
     desc: '「やっぱりな」「そう来たか」。全部声に出す。',
     rating: 2,
-    image: 'assets/cards/card_14.svg',
+    image: 'assets/cards/card_14.jpg',
     youtube: null
   }
 ];
@@ -169,7 +169,7 @@ window.GACHA_CARDS = RAW_CARDS.map((card, index) => {
     desc: card.desc || '',
     rating,
     stars,
-    image: card.image || `assets/cards/card_${paddedNo}.svg`,
+    image: card.image || `assets/cards/card_${paddedNo}.jpg`,
     youtube: card.youtube || null,
     theme: card.theme || RATING_THEMES[rating] || RATING_THEMES[2]
   };
