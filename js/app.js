@@ -1,13 +1,11 @@
 /**
- * 隣の席ガチャ映画館 メインロジック（仕様書 v0.3 準拠）
- * - 全14種均等確率抽選
- * - 1日1回制限（localStorage キー: "tonariGacha"、端末時刻 0:00 切り替え）
+ * 隣の席ガチャ映画館 メインロジック
+ * - 全14種均等確率抽選（回数制限なし・何回でも開封可能）
  * - YouTube 関連動画リンク（No.04 / No.08）
  * - カード画像保存（Canvas PNG + 長押し保存モーダル）
  * - X 共有（スマホHTTPS時は Web Share API 優先、非対応時は専用モーダル）
  */
 (function () {
-  const DAILY_STORAGE_KEY = 'tonariGacha';
   const COLLECTION_STORAGE_KEY = 'tonari_seki_gacha_collection_v2';
 
   const stagePack = document.getElementById('stage-pack');
@@ -30,6 +28,7 @@
 
   const btnSave = document.getElementById('btn-save');
   const btnShareX = document.getElementById('btn-share-x');
+  const btnRetry = document.getElementById('btn-retry');
   const btnSound = document.getElementById('btn-sound');
   const soundIcon = document.getElementById('sound-icon');
   const btnZukan = document.getElementById('btn-zukan');
@@ -75,37 +74,12 @@
     }, 2400);
   }
 
-  function getTodayLocalDate() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
-  function loadDailyRecord() {
-    try {
-      const raw = localStorage.getItem(DAILY_STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.date === 'string' && typeof parsed.cardId === 'number') {
-        return parsed;
-      }
-      return null;
-    } catch {
-      return null;
-    }
-  }
-
-  function saveDailyRecord(cardId) {
-    try {
-      localStorage.setItem(
-        DAILY_STORAGE_KEY,
-        JSON.stringify({ date: getTodayLocalDate(), cardId })
-      );
-    } catch {
-      // localStorage が使えない環境では例外を握りつぶして動かす
-    }
+  function showPackScreen() {
+    stageReveal.classList.remove('is-active');
+    stageReveal.hidden = true;
+    stagePack.hidden = false;
+    stagePack.classList.add('is-active');
+    currentPngDataUrl = null;
   }
 
   function getCardImageSrc(card) {
@@ -231,7 +205,6 @@
 
     setTimeout(() => {
       const drawn = pickUniformCard();
-      saveDailyRecord(drawn.id);
 
       const collection = loadCollection();
       const isNew = !collection.includes(drawn.id);
@@ -479,24 +452,12 @@
     tradingCard.addEventListener('touchend', resetTilt);
   }
 
-  function restoreDailyStateIfDrawn() {
-    const record = loadDailyRecord();
-    if (!record || record.date !== getTodayLocalDate()) return;
-    const matched = window.GACHA_CARDS.find((c) => c.id === record.cardId);
-    if (!matched) return;
-
-    const collection = loadCollection();
-    if (!collection.includes(matched.id)) {
-      collection.push(matched.id);
-      saveCollection(collection);
-    }
-
-    showResultScreen(matched, { isNew: false, alreadyDrawn: true, skipAnimation: true });
-  }
-
   boosterPack.addEventListener('click', openPack);
   btnSave.addEventListener('click', handleSaveImage);
   btnShareX.addEventListener('click', handleShareX);
+  if (btnRetry) {
+    btnRetry.addEventListener('click', showPackScreen);
+  }
 
   btnSound.addEventListener('click', () => {
     const enabled = window.gachaAudio.toggle();
@@ -551,7 +512,6 @@
   });
   btnNativeShareFromX.addEventListener('click', handleNativeShare);
 
-  restoreDailyStateIfDrawn();
   syncCardTotals();
   setupCardTilt();
 })();
